@@ -266,6 +266,12 @@ void MapView::drawMapForeground(const Rect& rect)
         g_drawQueue->add(m_lightView.release());
     }
 
+    // Ethedor: titulos e icones do nome depois da luz (cor exata, sem tinta do ambiente)
+    if (m_drawNames) {
+        for (auto& c : creatures)
+            c.first->drawTitle();
+    }
+
     // texts
     int limit = g_adaptiveRenderer.textsLimit();
     for (int i = 0; i < 2; ++i) {

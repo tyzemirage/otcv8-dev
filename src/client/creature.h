@@ -99,6 +99,7 @@ public:
     void setTitleColored(const std::vector<std::string>& texts, const std::string& font);
     // Ethedor: imagem pequena colada a ESQUERDA do nome (ex.: bolinha vermelha de quem transmite o Cast). "" = tira
     void setNameIcon(const std::string& filename);
+    void drawTitle();
     std::string getNameIcon() { return m_nameIconFile; }
 
     uint32 getId() { return m_id; }
@@ -254,6 +255,8 @@ protected:
     Color m_titleColor;
     TexturePtr m_nameIconTexture;
     std::string m_nameIconFile;
+    Rect m_lastNameRect;
+    bool m_lastNameRectValid = false;
 
     static std::array<double, Otc::LastSpeedFormula> m_speedFormula;
 
