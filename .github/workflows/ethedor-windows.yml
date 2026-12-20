@@ -10,7 +10,7 @@ name: Ethedor - client Windows
 
 on:
   push:
-    branches: [ ethedor, ethedor-cripto ]
+    branches: [ ethedor, ethedor-cripto, "ethedor-teste-*" ]
   workflow_dispatch:
 
 permissions:
