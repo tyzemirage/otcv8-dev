@@ -263,6 +263,13 @@ void Creature::drawInformation(const Point& point, bool useGray, const Rect& par
     if (drawFlags & Otc::DrawNames) {
         m_nameCache.draw(textRect, fillColor);
 
+        // Ethedor: icone a esquerda do nome, centralizado na altura do texto
+        if (m_nameIconTexture) {
+            Size iconSize = m_nameIconTexture->getSize();
+            Rect iconRect = Rect(textRect.left() - iconSize.width() - 2, textRect.top() + (textRect.height() - iconSize.height()) / 2, iconSize);
+            g_drawQueue->addTexturedRect(iconRect, m_nameIconTexture, Rect(0, 0, iconSize));
+        }
+
         if (m_titleCache.hasText()) {
             Size titleSize = m_titleCache.getTextSize();
             Point textCenter = textRect.topCenter();
@@ -1213,4 +1220,26 @@ void Creature::setTitle(const std::string& title, const std::string& font, const
         m_titleCache.setFont(g_fonts.getFont(font));
     }
     m_titleColor = color;
+}
+
+void Creature::setTitleColored(const std::vector<std::string>& texts, const std::string& font)
+{
+    if (!font.empty()) {
+        m_titleCache.setFont(g_fonts.getFont(font));
+    }
+    if (texts.size() < 2) {
+        m_titleCache.setText("");
+        return;
+    }
+    m_titleCache.setColoredText(texts);
+}
+
+void Creature::setNameIcon(const std::string& filename)
+{
+    m_nameIconFile = filename;
+    if (filename.empty()) {
+        m_nameIconTexture = nullptr;
+        return;
+    }
+    m_nameIconTexture = g_textures.getTexture(filename);
 }
