@@ -194,6 +194,8 @@ public:
     ticks_t getLastUsage() { return m_lastUsage; }
 
     Size getSize() { return m_size; }
+    // Ethedor: marca com 255 os pixels desenhados deste quadro (aura da loja). at = canto de cima/esquerda na mascara
+    void addPixelsToMask(std::vector<uint8_t>& mask, int maskWidth, const Point& at, int xPattern, int yPattern, int zPattern, int animationPhase);
     int getWidth() { return m_size.width(); }
     int getHeight() { return m_size.height(); }
     int getExactSize(int layer = 0, int xPattern = 0, int yPattern = 0, int zPattern = 0, int animationPhase = 0);

@@ -102,6 +102,8 @@ void Creature::draw(const Point& dest, bool animate, LightView* lightView)
     if (m_outfit.getCategory() != ThingCategoryCreature)
         animationOffset -= getDisplacement();
 
+    if (m_glow)
+        m_outfit.setGlow(m_glowOuter, m_glowInner);
     size_t drawQueueSize = g_drawQueue->size();
     m_outfit.draw(dest - jumpOffset + animationOffset, m_walking ? m_walkDirection : m_direction, m_walkAnimationPhase, true, lightView);
     if (m_marked) {
@@ -130,6 +132,8 @@ void Creature::drawOutfit(const Rect& destRect, Otc::Direction direction, const 
     if (direction == Otc::InvalidDirection)
         direction = m_direction;
 
+    if (m_glow)
+        m_outfit.setGlow(m_glowOuter, m_glowInner);
     m_outfit.draw(destRect, direction, 0, animate, ui, oldScaling);
 }
 

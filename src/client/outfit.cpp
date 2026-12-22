@@ -21,6 +21,7 @@
  */
 
 #include "outfit.h"
+#include "ethedoraura.h"
 #include "game.h"
 #include "spritemanager.h"
 
@@ -237,6 +238,9 @@ void Outfit::draw(Point dest, Otc::Direction direction, uint walkAnimationPhase,
         drawAura();
     }
   
+    if (m_glow && m_category == ThingCategoryCreature)
+        drawGlow(dest, direction, zPattern, animationPhase);
+
     drawMount();
 
     if (m_wings && (direction == Otc::South || direction == Otc::East)) {
@@ -370,6 +374,57 @@ void Outfit::draw(const Rect& dest, Otc::Direction direction, uint animationPhas
     int size = g_drawQueue->size();
     draw(Point(0, 0), direction, animationPhase, animate, nullptr, ui);
     g_drawQueue->correctOutfit(dest, size, oldScaling);
+}
+
+// Ethedor (22/12/2026): aura da loja. As texturas prontas ficam guardadas (roupa + addons + direcao + quadro + cor).
+static std::unordered_map<std::string, TexturePtr> s_glowCache;
+
+void Outfit::clearGlowCache()
+{
+    s_glowCache.clear();
+}
+
+void Outfit::drawGlow(const Point& dest, Otc::Direction direction, int zPattern, int animationPhase)
+{
+    auto type = g_things.rawGetThingType(m_id, ThingCategoryCreature);
+    const int spriteSize = g_sprites.spriteSize();
+    if (!type || spriteSize != 32)
+        return;
+
+    // parado: a silhueta junta todos os quadros da animacao; andando: a do proprio quadro
+    auto idleAnimator = type->getIdleAnimator();
+    const int idlePhases = idleAnimator ? std::max<int>(1, idleAnimator->getAnimationPhases()) : 1;
+    const int phase = animationPhase < idlePhases ? 0 : animationPhase;
+    const int frame = (int)((g_clock.millis() / EthedorAura::FRAME_MS) % EthedorAura::FRAMES);
+    // Domador/Domadora de Morcego: o morcego (addon 1) voa em volta e fica fora da aura
+    const int addons = (m_id == 144 || m_id == 145) ? (m_addons & ~1) : m_addons;
+
+    const Size size = type->getSize() * spriteSize + Size(2 * EthedorAura::MARGIN, 2 * EthedorAura::MARGIN);
+    const std::string key = stdext::format("%d.%d.%d.%d.%d.%d.%d.%d.%d.%d.%d.%d", m_id, addons, (int)direction, zPattern, phase, frame, (int)m_glowOuter.r(), (int)m_glowOuter.g(), (int)m_glowOuter.b(), (int)m_glowInner.r(), (int)m_glowInner.g(), (int)m_glowInner.b());
+    auto it = s_glowCache.find(key);
+    if (it == s_glowCache.end()) {
+        if (s_glowCache.size() >= 600)
+            s_glowCache.clear();
+        const int w = size.width(), h = size.height();
+        const Point at(EthedorAura::MARGIN, EthedorAura::MARGIN);
+        EthedorAura::Mask still(w * h, 0), body(w * h, 0);
+        for (int y = 0; y < type->getNumPatternY(); ++y) {
+            if (y > 0 && !(addons & (1 << (y - 1))))
+                continue;
+            for (int p = 0; p < idlePhases; ++p)
+                type->addPixelsToMask(still, w, at, direction, y, zPattern, p);
+            if (phase != 0)
+                type->addPixelsToMask(body, w, at, direction, y, zPattern, phase);
+        }
+        const EthedorAura::Rgb outer = { m_glowOuter.r(), m_glowOuter.g(), m_glowOuter.b() }, inner = { m_glowInner.r(), m_glowInner.g(), m_glowInner.b() };
+        std::vector<uint8_t> pixels = EthedorAura::build(phase != 0 ? body : still, still, w, h, frame, outer, inner);
+        TexturePtr texture(new Texture(ImagePtr(new Image(size, 4, pixels.data()))));
+        texture->setCanCache(false); // muda a cada 150 ms: nao vale encher o atlas
+        it = s_glowCache.emplace(key, texture).first;
+    }
+
+    const Point topLeft = dest - type->getDisplacement() - (type->getSize().toPoint() - Point(1, 1)) * spriteSize - Point(EthedorAura::MARGIN, EthedorAura::MARGIN);
+    g_drawQueue->addTexturedRect(Rect(topLeft, size), it->second, Rect(0, 0, size));
 }
 
 void Outfit::resetClothes()

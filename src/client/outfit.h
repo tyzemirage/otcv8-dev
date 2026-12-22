@@ -55,6 +55,10 @@ public:
     void setHealthBar(uint8 id) { m_healthBar = id; }
     void setManaBar(uint8 id) { m_manaBar = id; }
     void setCenter(bool value) { m_center = value; }
+    // Ethedor: aura da loja (brilho no contorno da roupa). outer/inner = cor de fora e a colada no corpo
+    void setGlow(const Color& outer, const Color& inner) { m_glow = true; m_glowOuter = outer; m_glowInner = inner; }
+    void clearGlow() { m_glow = false; }
+    static void clearGlowCache();
 
     void resetClothes();
     void resetShader() { m_shader = ""; }
@@ -75,11 +79,15 @@ public:
     int getManaBar() const { return m_manaBar; }
 
 private:
+    void drawGlow(const Point& dest, Otc::Direction direction, int zPattern, int animationPhase);
+
     ThingCategory m_category;
     int m_id, m_auxId, m_head, m_body, m_legs, m_feet, m_addons, m_mount = 0, m_wings = 0, m_aura = 0;
     int m_healthBar = 0, m_manaBar = 0;
     std::string m_shader;
     bool m_center = false;
+    bool m_glow = false;
+    Color m_glowOuter, m_glowInner;
 };
 
 struct DrawQueueItemOutfit : public DrawQueueItemTexturedRect {

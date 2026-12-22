@@ -100,6 +100,10 @@ public:
     // Ethedor: imagem pequena colada a ESQUERDA do nome (ex.: bolinha vermelha de quem transmite o Cast). "" = tira
     void setNameIcon(const std::string& filename);
     std::string getNameIcon() { return m_nameIconFile; }
+    // Ethedor: aura da loja; fica na criatura (continua quando ela troca de roupa)
+    void setGlow(const Color& outer, const Color& inner) { m_glow = true; m_glowOuter = outer; m_glowInner = inner; }
+    void clearGlow() { m_glow = false; m_outfit.clearGlow(); }
+    bool hasGlow() { return m_glow; }
 
     uint32 getId() { return m_id; }
     std::string getName() { return m_name; }
@@ -254,6 +258,8 @@ protected:
     Color m_titleColor;
     TexturePtr m_nameIconTexture;
     std::string m_nameIconFile;
+    bool m_glow = false;
+    Color m_glowOuter, m_glowInner;
 
     static std::array<double, Otc::LastSpeedFormula> m_speedFormula;
 

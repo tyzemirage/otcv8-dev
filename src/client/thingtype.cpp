@@ -902,3 +902,27 @@ void DrawQueueItemThingWithShader::draw()
         g_framebuffers.getTemporaryFrameBuffer()->draw(m_dest);
     }
 }
+
+// Ethedor (22/12/2026): silhueta da roupa para a aura da loja (ethedoraura.h)
+void ThingType::addPixelsToMask(std::vector<uint8_t>& mask, int maskWidth, const Point& at, int xPattern, int yPattern, int zPattern, int animationPhase)
+{
+    if (m_null || animationPhase < 0 || animationPhase >= m_animationPhases || xPattern >= m_numPatternX || yPattern >= m_numPatternY || zPattern >= m_numPatternZ)
+        return;
+    const int spriteSize = g_sprites.spriteSize();
+    for (int h = 0; h < m_size.height(); ++h) {
+        for (int w = 0; w < m_size.width(); ++w) {
+            const uint spriteIndex = getSpriteIndex(w, h, 0, xPattern, yPattern, zPattern, animationPhase);
+            ImagePtr image = g_sprites.getSpriteImage(m_spritesIndex[spriteIndex]);
+            if (!image)
+                continue;
+            const Point pos = at + Point(m_size.width() - w - 1, m_size.height() - h - 1) * spriteSize;
+            for (int y = 0; y < image->getHeight(); ++y) {
+                for (int x = 0; x < image->getWidth(); ++x) {
+                    const size_t i = (size_t)(pos.y + y) * maskWidth + pos.x + x;
+                    if (image->getPixel(x, y)[3] != 0 && i < mask.size())
+                        mask[i] = 255;
+                }
+            }
+        }
+    }
+}

@@ -555,6 +555,9 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<Creature>("setTitleColored", &Creature::setTitleColored);
     g_lua.bindClassMemberFunction<Creature>("setNameIcon", &Creature::setNameIcon);
     g_lua.bindClassMemberFunction<Creature>("getNameIcon", &Creature::getNameIcon);
+    g_lua.bindClassMemberFunction<Creature>("setGlow", &Creature::setGlow);
+    g_lua.bindClassMemberFunction<Creature>("clearGlow", &Creature::clearGlow);
+    g_lua.bindClassMemberFunction<Creature>("hasGlow", &Creature::hasGlow);
     g_lua.bindClassMemberFunction<Creature>("isTimedSquareVisible", &Creature::isTimedSquareVisible);
     g_lua.bindClassMemberFunction<Creature>("getTimedSquareColor", &Creature::getTimedSquareColor);
     g_lua.bindClassMemberFunction<Creature>("isStaticSquareVisible", &Creature::isStaticSquareVisible);
