@@ -125,6 +125,8 @@ void Creature::draw(const Point& dest, bool animate, LightView* lightView)
     
     if(lightView)
         lightView->addLight(creatureCenter, light);
+    if (lightView && m_glow && m_glowLight.intensity > 0)
+        lightView->addLight(creatureCenter, m_glowLight);
 }
 
 void Creature::drawOutfit(const Rect& destRect, Otc::Direction direction, const Color& color, bool animate, bool ui, bool oldScaling)

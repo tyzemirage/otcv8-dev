@@ -378,6 +378,34 @@ void Outfit::draw(const Rect& dest, Otc::Direction direction, uint animationPhas
 
 // Ethedor (22/12/2026): aura da loja. As texturas prontas ficam guardadas (roupa + addons + direcao + quadro + cor).
 static std::unordered_map<std::string, TexturePtr> s_glowCache;
+static std::vector<std::pair<Rect, TexturePtr>> s_glowFloor; // brilhos ja desenhados no andar atual do mapa
+static bool s_glowFloorOn = false;
+
+void Outfit::beginGlowFloor()
+{
+    s_glowFloor.clear();
+    s_glowFloorOn = true;
+}
+
+void Outfit::endGlowFloor()
+{
+    s_glowFloor.clear();
+    s_glowFloorOn = false;
+}
+
+void Outfit::redrawGlow(const Rect& tileRect)
+{
+    for (const auto& glow : s_glowFloor) {
+        const Rect& r = glow.first;
+        const int x1 = std::max<int>(r.left(), tileRect.left()), y1 = std::max<int>(r.top(), tileRect.top());
+        const int x2 = std::min<int>(r.left() + r.width(), tileRect.left() + tileRect.width());
+        const int y2 = std::min<int>(r.top() + r.height(), tileRect.top() + tileRect.height());
+        if (x2 <= x1 || y2 <= y1)
+            continue;
+        const Size size(x2 - x1, y2 - y1);
+        g_drawQueue->addTexturedRect(Rect(Point(x1, y1), size), glow.second, Rect(Point(x1 - r.left(), y1 - r.top()), size));
+    }
+}
 
 void Outfit::clearGlowCache()
 {
@@ -425,6 +453,8 @@ void Outfit::drawGlow(const Point& dest, Otc::Direction direction, int zPattern,
 
     const Point topLeft = dest - type->getDisplacement() - (type->getSize().toPoint() - Point(1, 1)) * spriteSize - Point(EthedorAura::MARGIN, EthedorAura::MARGIN);
     g_drawQueue->addTexturedRect(Rect(topLeft, size), it->second, Rect(0, 0, size));
+    if (s_glowFloorOn)
+        s_glowFloor.emplace_back(Rect(topLeft, size), it->second);
 }
 
 void Outfit::resetClothes()

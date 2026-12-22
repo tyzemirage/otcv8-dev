@@ -59,6 +59,11 @@ public:
     void setGlow(const Color& outer, const Color& inner) { m_glow = true; m_glowOuter = outer; m_glowInner = inner; }
     void clearGlow() { m_glow = false; }
     static void clearGlowCache();
+    // o mapa pinta o piso dos quadrados seguintes por cima do brilho: beginGlowFloor liga a anotacao dos brilhos do andar
+    // e redrawGlow repoe, logo depois do piso de um quadrado, o pedaco que ele cobriu (fica embaixo dos itens dele)
+    static void beginGlowFloor();
+    static void endGlowFloor();
+    static void redrawGlow(const Rect& tileRect);
 
     void resetClothes();
     void resetShader() { m_shader = ""; }

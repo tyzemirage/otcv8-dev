@@ -193,6 +193,7 @@ void MapView::drawFloor(short floor, const Position& cameraPosition, const TileP
         }
     } else {
         // ground, bottom, creatures, top
+        Outfit::beginGlowFloor(); // Ethedor: aura da loja
         for (auto& tile : tiles) {
             Point tileDrawPos = transformPositionTo2D(tile->getPosition(), cameraPosition);
 
@@ -215,6 +216,7 @@ void MapView::drawFloor(short floor, const Position& cameraPosition, const TileP
             tile->drawCreatures(tileDrawPos, m_lightView.get());
             tile->drawTop(tileDrawPos, m_lightView.get());
         }
+        Outfit::endGlowFloor();
     }
 
     for (const MissilePtr& missile : g_map.getFloorMissiles(floor)) {

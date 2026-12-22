@@ -52,7 +52,13 @@ void Tile::drawGround(const Point& dest, LightView* lightView)
     }
 
     // ground
+    bool glowPending = false; // Ethedor: o piso cobriu o brilho das auras vizinhas; repor antes das paredes e dos itens
+    const Rect tileRect(dest, Size(g_sprites.spriteSize(), g_sprites.spriteSize()));
     for (const ThingPtr& thing : m_things) {
+        if (glowPending && !thing->isGround() && !thing->isGroundBorder()) {
+            Outfit::redrawGlow(tileRect);
+            glowPending = false;
+        }
         if (!thing->isGround() && !thing->isGroundBorder() && (g_game.getFeature(Otc::GameMapDrawGroundFirst) || !thing->isOnBottom()))
             break;
         if (thing->isHidden())
@@ -60,7 +66,11 @@ void Tile::drawGround(const Point& dest, LightView* lightView)
 
         thing->draw(dest - m_drawElevation * g_sprites.getOffsetFactor(), true, lightView);
         m_drawElevation = std::min<uint8_t>(m_drawElevation + thing->getElevation(), Otc::MAX_ELEVATION);
+        if (thing->isGround())
+            glowPending = true;
     }
+    if (glowPending)
+        Outfit::redrawGlow(tileRect);
 }
 
 void Tile::drawBottom(const Point& dest, LightView* lightView)

@@ -102,7 +102,9 @@ public:
     std::string getNameIcon() { return m_nameIconFile; }
     // Ethedor: aura da loja; fica na criatura (continua quando ela troca de roupa)
     void setGlow(const Color& outer, const Color& inner) { m_glow = true; m_glowOuter = outer; m_glowInner = inner; }
-    void clearGlow() { m_glow = false; m_outfit.clearGlow(); }
+    void clearGlow() { m_glow = false; m_glowLight = Light(); m_outfit.clearGlow(); }
+    // luz da aura (cor 0-215 e forca iguais as das magias de luz; vocare lumen = 215, 8). forca 0 = sem luz
+    void setGlowLight(int color, int intensity) { m_glowLight.color = color; m_glowLight.intensity = intensity; }
     bool hasGlow() { return m_glow; }
 
     uint32 getId() { return m_id; }
@@ -260,6 +262,7 @@ protected:
     std::string m_nameIconFile;
     bool m_glow = false;
     Color m_glowOuter, m_glowInner;
+    Light m_glowLight;
 
     static std::array<double, Otc::LastSpeedFormula> m_speedFormula;
 
